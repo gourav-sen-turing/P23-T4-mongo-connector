@@ -1,0 +1,4 @@
+dnspython==2.7.0
+# Editable Git install with no remote (mongo-connector==2.5.0.dev0)
+-e /home/rails/P23/T4-mongo-connector/TaskFolder/Repo
+pymongo==4.13.2
