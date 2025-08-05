@@ -198,5 +198,39 @@ def wildcard_in_db(namespace):
 
 def namespace_to_regex(namespace):
     """Create a RegexObject from a wildcard namespace."""
-    return re.compile(r'\A$')
+    # Build the regex pattern character by character
+    pattern = r'\A'  # Start of string anchor
 
+    # Find the position of the first dot to distinguish db from collection parts
+    first_dot = namespace.find('.')
+
+    # Characters that need to be escaped in regex
+    # Based on the test expectations, these need backslash escaping
+    escape_chars = set('.^$+?{}[]|()\\&#!')
+
+    i = 0
+    while i < len(namespace):
+        char = namespace[i]
+
+        if char == '*':
+            # Check if we're before or after the first dot
+            if first_dot == -1 or i < first_dot:
+                # We're in the database part (before the first dot)
+                # Use [^.]* to match anything except dots
+                pattern += r'([^.]*)'
+            else:
+                # We're in the collection part (after the first dot)
+                # Use .* to match anything including dots
+                pattern += r'(.*)'
+        elif char in escape_chars:
+            # Escape special characters
+            pattern += '\\' + char
+        else:
+            # Regular character, add as is
+            pattern += char
+
+        i += 1
+
+    pattern += r'\Z'  # End of string anchor
+
+    return re.compile(pattern)
